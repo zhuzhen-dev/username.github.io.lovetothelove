@@ -1,0 +1,223 @@
+/* ============================================================
+   粒子圣诞树 · 样式
+   背景与暗角用 CSS 完成，画布保持透明（只叠加发光粒子），
+   可以省掉每帧一次全屏填充，同时让夜空渐变更细腻。
+   ============================================================ */
+
+:root {
+  --gold: #ffd89b;
+  --gold-soft: rgba(255, 216, 155, 0.55);
+  --ink: #04080f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden; /* 避免移动端横向滚动 */
+  overscroll-behavior: none;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  background:
+    radial-gradient(1100px 720px at 50% 82%, rgba(28, 110, 88, 0.32), transparent 62%),
+    radial-gradient(900px 620px at 12% 10%, rgba(44, 66, 132, 0.30), transparent 62%),
+    radial-gradient(720px 520px at 90% 6%, rgba(126, 62, 96, 0.18), transparent 66%),
+    linear-gradient(180deg, #03060e 0%, #050b17 40%, #06131b 72%, #04100f 100%);
+  background-color: var(--ink);
+}
+
+/* 画布：铺满视口，触摸手势完全交给它处理 */
+#scene {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* 暗角，让中心的树更聚焦 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, transparent 42%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+/* ---------------- 文案层 ---------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 0 16px max(16px, env(safe-area-inset-bottom));
+  pointer-events: none; /* 不挡住画布的拖动 / 点击 */
+}
+
+.blessing {
+  margin: 0;
+  padding: 0 8px;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "Kaiti TC", "Songti SC", Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(26px, 4.6vw, 50px);
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: #fff6e2;
+  text-shadow:
+    0 0 10px rgba(255, 224, 168, 0.65),
+    0 0 28px rgba(255, 186, 104, 0.42),
+    0 0 64px rgba(255, 150, 74, 0.26);
+  animation: breathe 5.2s ease-in-out infinite;
+  word-break: break-word;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.92; text-shadow: 0 0 10px rgba(255, 224, 168, 0.55), 0 0 26px rgba(255, 186, 104, 0.34), 0 0 60px rgba(255, 150, 74, 0.2); }
+  50%      { opacity: 1;    text-shadow: 0 0 14px rgba(255, 232, 186, 0.85), 0 0 36px rgba(255, 196, 118, 0.5), 0 0 80px rgba(255, 160, 84, 0.32); }
+}
+
+.sub {
+  margin: -4px 0 2px;
+  font-size: clamp(10px, 1.6vw, 13px);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: rgba(210, 235, 230, 0.62);
+  text-indent: 0.42em;
+}
+
+/* ---------------- 控制面板 ---------------- */
+.panel {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 11px;
+  max-width: min(560px, 94vw);
+  border-radius: 18px;
+  border: 1px solid rgba(255, 236, 200, 0.16);
+  background: rgba(8, 20, 26, 0.55);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(120, 255, 200, 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.input {
+  flex: 0 1 200px;
+  min-width: 116px;
+  padding: 9px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input::placeholder {
+  color: rgba(255, 255, 255, 0.34);
+}
+
+/* 隐藏原生文件输入（上传由按钮代理触发） */
+input[hidden] {
+  display: none !important;
+}
+
+.input:focus {
+  border-color: rgba(255, 216, 155, 0.62);
+  box-shadow: 0 0 0 3px rgba(255, 216, 155, 0.12);
+}
+
+.btn {
+  padding: 9px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  letter-spacing: 0.06em;
+  color: #ffeecc;
+  background: rgba(255, 216, 155, 0.1);
+  border: 1px solid rgba(255, 216, 155, 0.3);
+  border-radius: 999px;
+  box-shadow: 0 0 16px rgba(255, 190, 110, 0.08);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.2s, border-color 0.2s;
+}
+
+.btn:hover {
+  background: rgba(255, 216, 155, 0.18);
+  border-color: rgba(255, 216, 155, 0.5);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn[aria-pressed="true"] {
+  background: rgba(255, 216, 155, 0.22);
+  border-color: rgba(255, 216, 155, 0.6);
+  color: #fff8e8;
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: rgba(200, 224, 220, 0.4);
+}
+
+/* ---------------- 小屏适配 ---------------- */
+@media (max-width: 640px) {
+  .overlay {
+    gap: 8px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .blessing {
+    font-size: clamp(24px, 8vw, 34px);
+    letter-spacing: 0.06em;
+  }
+
+  .panel {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .input {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .btn {
+    flex: 1 1 0;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+
+  .hint {
+    display: none;
+  }
+}
+
+/* 尊重系统「减少动态效果」偏好：关掉文案呼吸动画 */
+@media (prefers-reduced-motion: reduce) {
+  .blessing {
+    animation: none;
+  }
+}

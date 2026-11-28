@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04080f" />
+  <meta name="description" content="粒子圣诞树 · 可交互的圣诞祝福页" />
+  <title>圣诞快乐 · 粒子圣诞树</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 粒子画布：树体 / 星空 / 雪花 / 星雨都在这里绘制 -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- 文案与操作层：本身不拦截指针，仅面板可交互 -->
+  <main class="overlay">
+    <h1 id="blessing" class="blessing">我爱你吴芷妍</h1>
+    <p class="sub">Merry Christmas</p>
+
+    <div class="panel">
+      <input
+        id="blessingInput"
+        class="input"
+        type="text"
+        maxlength="30"
+        autocomplete="off"
+        placeholder="写下你的祝福…"
+        aria-label="祝福语"
+      />
+      <button id="photoBtn" class="btn" type="button">上传照片</button>
+      <button id="musicBtn" class="btn" type="button" aria-pressed="false">音乐 · 关</button>
+      <input id="fileInput" type="file" accept="image/*" hidden />
+    </div>
+
+    <p class="hint">拖动旋转 · 点击绽放 · 移动鼠标让树摇曳</p>
+  </main>
+
+  <script src="main.js"></script>
+</body>
+</html>
